@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
+import { processQueue } from './lib/queue'
 import Login from './pages/Login.jsx'
 import Home from './pages/Home.jsx'
+import Capture from './pages/Capture.jsx'
+import ExpenseDetail from './pages/ExpenseDetail.jsx'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -15,6 +18,7 @@ export default function App() {
     })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
+      if (newSession) processQueue()
     })
     return () => listener.subscription.unsubscribe()
   }, [])
@@ -23,10 +27,14 @@ export default function App() {
     return <div className="center-screen">Loading…</div>
   }
 
+  const authed = (el) => (session ? el : <Navigate to="/login" replace />)
+
   return (
     <Routes>
       <Route path="/login" element={session ? <Navigate to="/" replace /> : <Login />} />
-      <Route path="/" element={session ? <Home session={session} /> : <Navigate to="/login" replace />} />
+      <Route path="/" element={authed(<Home session={session} />)} />
+      <Route path="/capture" element={authed(<Capture />)} />
+      <Route path="/expense/:id" element={authed(<ExpenseDetail />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

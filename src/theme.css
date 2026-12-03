@@ -140,3 +140,61 @@ input:focus, select:focus, textarea:focus {
 }
 .login-logo { width: 200px; max-width: 70%; }
 .login-card { width: 100%; max-width: 380px; display: grid; gap: 16px; }
+
+/* ---------- Step 2: capture, lists, detail ---------- */
+.small { font-size: 0.85rem; }
+.small-link { color: var(--rust); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.section-head h3 { font-size: 1rem; color: var(--olive-dark); }
+.badge { padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+
+.offline-bar {
+  background: var(--rust-light);
+  color: var(--rust-dark);
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list li + li { border-top: 1px solid var(--olive-light); }
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  min-height: var(--tap);
+  color: inherit;
+  text-decoration: none;
+}
+.list-item.static { cursor: default; }
+.item-title { font-weight: 600; }
+.item-amount { font-weight: 700; white-space: nowrap; }
+
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field-label { font-weight: 600; font-size: 0.9rem; }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--olive-light); padding: 4px; border-radius: var(--radius); }
+.seg-btn {
+  min-height: 44px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--olive-dark);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-btn.active { background: var(--olive); color: #fff; }
+
+.photo-card { display: grid; gap: 12px; justify-items: center; }
+.receipt-preview { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; background: var(--olive-tint); }
+.file-btn { display: flex; align-items: center; justify-content: center; }
+
+.btn-ghost { background: transparent; color: var(--olive-dark); }
+.btn-danger-ghost { background: transparent; color: var(--danger); }
+
+.fab { display: flex; align-items: center; justify-content: center; }
