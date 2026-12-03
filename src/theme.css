@@ -1,0 +1,142 @@
+:root {
+  /* JRA brand (sampled from logo) */
+  --olive: #737145;
+  --olive-dark: #55532f;
+  --olive-light: #e9e8dc;
+  --olive-tint: #f5f4ee;
+  --rust: #af5238;
+  --rust-dark: #8f412b;
+  --rust-light: #f6e4de;
+
+  /* Neutrals */
+  --text: #2b2a1f;
+  --text-muted: #6b6a5c;
+  --border: #d8d6c6;
+  --bg: #f5f4ee;
+  --surface: #ffffff;
+
+  /* Status */
+  --success: #4f7a3a;
+  --warning: #b8860b;
+  --danger: #a33a2a;
+
+  --radius: 12px;
+  --tap: 48px; /* minimum tap target height */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); }
+h1, h2, h3 { margin: 0; }
+
+/* Layout */
+.page { min-height: 100dvh; padding-bottom: 110px; }
+.content { padding: 16px; display: grid; gap: 16px; max-width: 640px; margin: 0 auto; }
+.center-screen { min-height: 100dvh; display: grid; place-items: center; color: var(--text-muted); }
+.muted { color: var(--text-muted); }
+
+/* Header */
+.app-header {
+  background: var(--olive);
+  color: #fff;
+  padding: 12px 16px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-title { font-size: 1.25rem; font-weight: 700; }
+.accent-bar { height: 4px; background: var(--rust); }
+.link-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.95rem;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.month-card { text-align: center; }
+.month-total { font-size: 2.25rem; font-weight: 700; color: var(--olive-dark); margin: 4px 0; }
+
+/* Buttons */
+.btn {
+  min-height: var(--tap);
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-block { width: 100%; }
+.btn-primary { background: var(--rust); color: #fff; }
+.btn-primary:active { background: var(--rust-dark); }
+.btn-secondary { background: var(--olive-light); color: var(--olive-dark); }
+.btn-secondary:active { background: var(--border); }
+
+/* Big floating "+ Receipt" button */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--rust);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.fab:disabled { opacity: 0.5; }
+
+.badge-pending {
+  background: var(--rust-light);
+  color: var(--rust-dark);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+/* Forms */
+label { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+input, select, textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px; /* 16px stops iPhone from zooming into fields */
+  font-family: inherit;
+  background: var(--surface);
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--olive);
+  border-color: var(--olive);
+}
+.error-text { color: var(--danger); margin: 0; font-size: 0.9rem; }
+
+/* Login */
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px;
+}
+.login-logo { width: 200px; max-width: 70%; }
+.login-card { width: 100%; max-width: 380px; display: grid; gap: 16px; }
