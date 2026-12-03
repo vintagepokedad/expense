@@ -49,7 +49,7 @@ export async function processQueue() {
         notify()
       } catch (err) {
         console.warn('Upload failed, will retry later', err)
-        item.last_error = String(err?.message || err)
+        item.last_error = String(err?.message || err?.error || JSON.stringify(err))
         await set(item.client_id, item, store)
       }
     }

@@ -104,13 +104,14 @@ export default function Home({ session }) {
                     <div className="muted small">
                       {shortDate(q.fields?.expense_date)} {q.fields?.category ? `· ${q.fields.category}` : ''}
                     </div>
+                    {q.last_error && <div className="error-text small">Upload problem: {q.last_error}</div>}
                   </div>
                   <div className="item-amount">{q.fields?.amount ? money(q.fields.amount) : '—'}</div>
                 </li>
               ))}
             </ul>
             {online && (
-              <button className="btn btn-secondary btn-block" onClick={processQueue}>
+              <button className="btn btn-secondary btn-block" onClick={async () => { await processQueue(); load() }}>
                 Upload now
               </button>
             )}

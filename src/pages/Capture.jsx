@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { takePendingPhoto } from '../lib/pendingPhoto'
 import { compressImage, todayLocal } from '../lib/image'
@@ -11,6 +11,7 @@ export default function Capture() {
   const [photo, setPhoto] = useState(() => takePendingPhoto())
   const [preview, setPreview] = useState(null)
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
   const [fields, setFields] = useState({
     amount: '',
     expense_date: todayLocal(),
@@ -39,6 +40,8 @@ export default function Capture() {
 
   async function handleSave(e) {
     e.preventDefault()
+    if (savingRef.current) return // ignore double-taps
+    savingRef.current = true
     setSaving(true)
     try {
       const compressed = photo ? await compressImage(photo) : null
@@ -51,6 +54,7 @@ export default function Capture() {
       navigate('/', { replace: true })
     } catch (err) {
       alert('Could not save this expense: ' + (err?.message || err))
+      savingRef.current = false
       setSaving(false)
     }
   }
