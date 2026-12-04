@@ -11,6 +11,10 @@ export default function Header({ title = 'Expenses', showSignOut = true, back })
               ‹
             </Link>
           )}
+          <Link to="/" className="header-logo-link" aria-label="Home">
+            <img src="/jra-logo-white.png" alt="JRA" className="header-logo" />
+          </Link>
+          <span className="header-divider" aria-hidden="true" />
           <h1 className="app-title">{title}</h1>
         </div>
         {showSignOut && (

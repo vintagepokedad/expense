@@ -149,7 +149,8 @@ export default function Home({ session }) {
       </main>
 
       <label className="fab" aria-label="Add receipt">
-        +
+        <span className="fab-plus">+</span>
+        <span className="fab-label">Add receipt</span>
         <input type="file" accept="image/*" capture="environment" onChange={handlePhoto} hidden />
       </label>
     </div>

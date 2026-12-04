@@ -98,7 +98,8 @@ export default function Reports({ session }) {
   return (
     <div className="page">
       <Header title="Reports" showSignOut={false} back="/" />
-      <main className="content">
+      <main className="content content-wide reports-layout">
+        <div className="reports-main">
         <section className="card month-card">
           <div className="muted">Current report</div>
           <div className="month-total">{money(total)}</div>
@@ -177,6 +178,8 @@ export default function Reports({ session }) {
           )}
         </div>
 
+        </div>
+        <div className="reports-side">
         <section className="card">
           <div className="section-head"><h3>In this report</h3></div>
           {draft.length === 0 ? (
@@ -252,6 +255,7 @@ export default function Reports({ session }) {
             </ul>
           )}
         </section>
+        </div>
       </main>
     </div>
   )

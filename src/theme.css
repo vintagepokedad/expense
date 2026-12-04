@@ -240,3 +240,38 @@ input:focus, select:focus, textarea:focus {
 .receipt-label { justify-self: start; }
 .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .confirm-card { background: var(--rust-light); border-color: #ecc9bd; }
+
+/* ---------- Desktop ---------- */
+.fab-label { display: none; }
+.reports-main, .reports-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+
+@media (min-width: 700px) {
+  /* keep the + button beside the content column instead of the window corner */
+  .fab {
+    right: max(20px, calc((100vw - 640px) / 2 + 16px));
+    width: auto;
+    height: 56px;
+    padding: 0 22px 0 18px;
+    border-radius: 999px;
+    gap: 8px;
+    font-size: 1.6rem;
+  }
+  .fab-label { display: inline; font-size: 1rem; font-weight: 600; }
+  .content { padding: 24px 16px; }
+}
+
+@media (min-width: 960px) {
+  .content-wide { max-width: 1040px; }
+  .reports-layout { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .reports-main { position: sticky; top: 16px; }
+}
+
+/* ---------- Header logo ---------- */
+.header-left { gap: 10px; }
+.header-logo-link { display: flex; align-items: center; flex: none; }
+.header-logo { height: 34px; width: auto; display: block; }
+.header-divider { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.45); flex: none; }
+.back-link { padding-right: 2px; }
+@media (max-width: 360px) {
+  .header-logo { height: 28px; }
+}
