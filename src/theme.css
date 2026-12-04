@@ -239,3 +239,4 @@ input:focus, select:focus, textarea:focus {
 }
 .receipt-label { justify-self: start; }
 .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.confirm-card { background: var(--rust-light); border-color: #ecc9bd; }

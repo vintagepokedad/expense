@@ -23,6 +23,7 @@ export default function Reports({ session }) {
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState(null) // { type: 'error' | 'ok', text, url }
   const [pdfLinks, setPdfLinks] = useState({})
+  const [confirming, setConfirming] = useState(false)
 
   const load = useCallback(async () => {
     setQueuedCount((await getQueue()).length)
@@ -53,14 +54,17 @@ export default function Reports({ session }) {
   const reading = draft.filter((e) => e.scan_status === 'pending')
   const recipient = settings.report_recipient_email
 
-  async function handleSubmit() {
+  function handleAskSubmit() {
     setMessage(null)
     if (queuedCount > 0) {
       setMessage({ type: 'error', text: `${queuedCount} receipt${queuedCount === 1 ? ' is' : 's are'} still waiting to upload. Get signal and upload first.` })
       return
     }
-    const to = recipient ? ` to ${recipient}` : ''
-    if (!confirm(`Submit ${draft.length} expense${draft.length === 1 ? '' : 's'} totaling ${money(total)}${to}?`)) return
+    setConfirming(true)
+  }
+
+  async function handleSubmit() {
+    setConfirming(false)
     setBusy('submit')
     try {
       const result = await submitDraftReport()
@@ -95,17 +99,6 @@ export default function Reports({ session }) {
     <div className="page">
       <Header title="Reports" showSignOut={false} back="/" />
       <main className="content">
-        {message && (
-          <section className={message.type === 'error' ? 'card notice notice-error' : 'card notice notice-ok'}>
-            <p style={{ margin: 0 }}>{message.text}</p>
-            {message.url && (
-              <a className="btn btn-secondary btn-block link-as-btn" href={message.url} target="_blank" rel="noreferrer">
-                Open PDF
-              </a>
-            )}
-          </section>
-        )}
-
         <section className="card month-card">
           <div className="muted">Current report</div>
           <div className="month-total">{money(total)}</div>
@@ -135,13 +128,40 @@ export default function Reports({ session }) {
         )}
 
         <div className="form">
-          <button
-            className="btn btn-primary btn-block"
-            onClick={handleSubmit}
-            disabled={!draft.length || incomplete.length > 0 || busy === 'submit'}
-          >
-            {busy === 'submit' ? 'Submitting…' : 'Submit report'}
-          </button>
+          {message && (
+            <section className={message.type === 'error' ? 'card notice notice-error' : 'card notice notice-ok'}>
+              <p style={{ margin: 0 }}>{message.text}</p>
+              {message.url && (
+                <a className="btn btn-secondary btn-block link-as-btn" href={message.url} target="_blank" rel="noreferrer">
+                  Open PDF
+                </a>
+              )}
+            </section>
+          )}
+
+          {confirming ? (
+            <section className="card notice confirm-card">
+              <p style={{ margin: 0 }}>
+                Submit <b>{draft.length} expense{draft.length === 1 ? '' : 's'}</b> totaling <b>{money(total)}</b>
+                {recipient ? <> to <b>{recipient}</b></> : ''}?
+              </p>
+              <p className="muted small" style={{ margin: 0 }}>Once submitted, these expenses can't be changed.</p>
+              <button className="btn btn-primary btn-block" onClick={handleSubmit}>
+                Yes, submit
+              </button>
+              <button className="btn btn-ghost btn-block" onClick={() => setConfirming(false)}>
+                Cancel
+              </button>
+            </section>
+          ) : (
+            <button
+              className="btn btn-primary btn-block"
+              onClick={handleAskSubmit}
+              disabled={!draft.length || incomplete.length > 0 || busy === 'submit'}
+            >
+              {busy === 'submit' ? 'Submitting…' : 'Submit report'}
+            </button>
+          )}
           {pdfLinks.draft ? (
             <a className="btn btn-secondary btn-block link-as-btn" href={pdfLinks.draft} target="_blank" rel="noreferrer">
               Open preview PDF
