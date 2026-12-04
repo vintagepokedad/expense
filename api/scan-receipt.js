@@ -104,7 +104,26 @@ export default async function handler(req, res) {
     if (!expense.vendor && parsed.vendor) changes.vendor = String(parsed.vendor).slice(0, 120)
     if (!expense.expense_date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date || '')) changes.expense_date = parsed.date
     if (expense.amount == null && typeof parsed.total === 'number' && parsed.total >= 0) changes.amount = Math.round(parsed.total * 100) / 100
-    if (!expense.category && CATEGORIES.includes(parsed.category)) changes.category = parsed.category
+    if (!expense.category) {
+      // Prefer the category this rep used last time at the same merchant
+      const vendorName = changes.vendor || expense.vendor
+      let remembered = null
+      if (vendorName) {
+        const pattern = vendorName.replace(/[%_\\]/g, (c) => '\\' + c)
+        const { data: past } = await supabase
+          .from('expenses')
+          .select('category')
+          .eq('user_id', expense.user_id)
+          .ilike('vendor', pattern)
+          .not('category', 'is', null)
+          .neq('id', expenseId)
+          .order('created_at', { ascending: false })
+          .limit(1)
+        remembered = past?.[0]?.category || null
+      }
+      if (remembered) changes.category = remembered
+      else if (CATEGORIES.includes(parsed.category)) changes.category = parsed.category
+    }
 
     const { error: updateError } = await supabase.from('expenses').update(changes).eq('id', expenseId)
     if (updateError) throw updateError

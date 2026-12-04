@@ -3,18 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getQueue, onQueueChange, processQueue } from '../lib/queue'
 import { setPendingPhoto } from '../lib/pendingPhoto'
+import { useSettings } from '../lib/settings'
 import Header from '../components/Header.jsx'
 
 const money = (n) =>
   Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
-
-function monthInfo() {
-  const now = new Date()
-  const start = new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('en-CA')
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0).toLocaleDateString('en-CA')
-  const label = now.toLocaleString('en-US', { month: 'long', year: 'numeric' })
-  return { start, end, label }
-}
 
 function shortDate(d) {
   if (!d) return ''
@@ -24,16 +17,16 @@ function shortDate(d) {
 
 export default function Home({ session }) {
   const navigate = useNavigate()
+  const settings = useSettings()
   const [expenses, setExpenses] = useState([])
   const [queued, setQueued] = useState([])
   const [online, setOnline] = useState(navigator.onLine)
-  const { start, end, label } = monthInfo()
 
   const load = useCallback(async () => {
     setQueued(await getQueue())
     const { data, error } = await supabase
       .from('expenses')
-      .select('id, expense_date, vendor, amount, category, scan_status, receipt_path, created_at')
+      .select('id, expense_date, vendor, amount, category, scan_status, receipt_path, report_id, on_hold, created_at')
       .eq('user_id', session.user.id)
       .order('created_at', { ascending: false })
       .limit(100)
@@ -54,19 +47,18 @@ export default function Home({ session }) {
     }
   }, [load])
 
-  // Refresh again a few seconds after load, so AI-read values show up
+  // Refresh again a few seconds later so AI-read values show up
   useEffect(() => {
     if (!expenses.some((e) => e.scan_status === 'pending')) return
     const t = setTimeout(load, 5000)
     return () => clearTimeout(t)
   }, [expenses, load])
 
-  const thisMonth = expenses.filter((e) => {
-    const d = e.expense_date || e.created_at.slice(0, 10)
-    return d >= start && d <= end
-  })
-  const monthTotal = thisMonth.reduce((sum, e) => sum + Number(e.amount || 0), 0)
-  const queuedTotal = queued.reduce((sum, q) => sum + Number(q.fields?.amount || 0), 0)
+  const current = expenses.filter((e) => !e.report_id && !e.on_hold)
+  const currentTotal =
+    current.reduce((s, e) => s + Number(e.amount || 0), 0) +
+    queued.reduce((s, q) => s + Number(q.fields?.amount || 0), 0)
+  const currentCount = current.length + queued.length
 
   function handlePhoto(e) {
     const file = e.target.files?.[0]
@@ -83,12 +75,20 @@ export default function Home({ session }) {
 
       <main className="content">
         <section className="card month-card">
-          <div className="muted">{label}</div>
-          <div className="month-total">{money(monthTotal + queuedTotal)}</div>
-          <div className="muted">
-            {thisMonth.length + queued.length} expense{thisMonth.length + queued.length === 1 ? '' : 's'}
-          </div>
+          <div className="muted">Current report</div>
+          <div className="month-total">{money(currentTotal)}</div>
+          <div className="muted">{currentCount} expense{currentCount === 1 ? '' : 's'}</div>
+          <Link to="/reports" className="btn btn-primary btn-block link-as-btn" style={{ marginTop: 12 }}>
+            Review and submit
+          </Link>
         </section>
+
+        <div className="quick-actions">
+          <Link to="/reports" className="btn btn-secondary quick-btn">Reports</Link>
+          <Link to="/capture" className="btn btn-secondary quick-btn">No receipt</Link>
+          {settings.show_mileage && <Link to="/mileage" className="btn btn-secondary quick-btn">Log mileage</Link>}
+          {settings.show_trips && <Link to="/trips" className="btn btn-secondary quick-btn">Trips</Link>}
+        </div>
 
         {queued.length > 0 && (
           <section className="card">
@@ -100,7 +100,7 @@ export default function Home({ session }) {
               {queued.map((q) => (
                 <li key={q.client_id} className="list-item static">
                   <div>
-                    <div className="item-title">{q.photo ? 'Receipt photo' : 'Expense'}</div>
+                    <div className="item-title">{q.photo ? 'Receipt photo' : q.fields?.vendor || 'Expense'}</div>
                     <div className="muted small">
                       {shortDate(q.fields?.expense_date)} {q.fields?.category ? `· ${q.fields.category}` : ''}
                     </div>
@@ -119,10 +119,7 @@ export default function Home({ session }) {
         )}
 
         <section className="card">
-          <div className="section-head">
-            <h3>Recent</h3>
-            <Link to="/capture" className="small-link">+ Add without receipt</Link>
-          </div>
+          <div className="section-head"><h3>Recent</h3></div>
           {expenses.length === 0 ? (
             <p className="muted">No expenses yet. Tap the + button to snap your first receipt.</p>
           ) : (
@@ -130,13 +127,16 @@ export default function Home({ session }) {
               {expenses.slice(0, 30).map((e) => (
                 <li key={e.id}>
                   <Link to={`/expense/${e.id}`} className="list-item">
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div className="item-title">
                         {e.vendor || (e.scan_status === 'pending' ? 'Reading receipt…' : 'Receipt')}
+                        {e.receipt_path && e.scan_status === 'done' && <span className="verified" title="Receipt read"> ✓</span>}
                       </div>
                       <div className="muted small">
                         {shortDate(e.expense_date) || 'No date'}
                         {e.category ? ` · ${e.category}` : ''}
+                        {e.report_id && <span className="badge badge-done">Submitted</span>}
+                        {e.on_hold && !e.report_id && <span className="badge badge-hold">On hold</span>}
                       </div>
                     </div>
                     <div className="item-amount">{e.amount != null ? money(e.amount) : '—'}</div>
@@ -150,13 +150,7 @@ export default function Home({ session }) {
 
       <label className="fab" aria-label="Add receipt">
         +
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handlePhoto}
-          hidden
-        />
+        <input type="file" accept="image/*" capture="environment" onChange={handlePhoto} hidden />
       </label>
     </div>
   )

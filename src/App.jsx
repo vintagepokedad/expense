@@ -6,6 +6,10 @@ import Login from './pages/Login.jsx'
 import Home from './pages/Home.jsx'
 import Capture from './pages/Capture.jsx'
 import ExpenseDetail from './pages/ExpenseDetail.jsx'
+import Mileage from './pages/Mileage.jsx'
+import Trips from './pages/Trips.jsx'
+import TripDetail from './pages/TripDetail.jsx'
+import Reports from './pages/Reports.jsx'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -35,6 +39,10 @@ export default function App() {
       <Route path="/" element={authed(<Home session={session} />)} />
       <Route path="/capture" element={authed(<Capture />)} />
       <Route path="/expense/:id" element={authed(<ExpenseDetail />)} />
+      <Route path="/reports" element={authed(<Reports session={session} />)} />
+      <Route path="/mileage" element={authed(<Mileage />)} />
+      <Route path="/trips" element={authed(<Trips session={session} />)} />
+      <Route path="/trips/:id" element={authed(<TripDetail />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

@@ -4,19 +4,26 @@ import { takePendingPhoto } from '../lib/pendingPhoto'
 import { compressImage, todayLocal } from '../lib/image'
 import { addToQueue } from '../lib/queue'
 import { CATEGORIES } from '../lib/categories'
+import { useSettings } from '../lib/settings'
+import { getLastTripId, setLastTripId } from '../lib/trips'
 import Header from '../components/Header.jsx'
+import TripSelect from '../components/TripSelect.jsx'
+import Toggle from '../components/Toggle.jsx'
 
 export default function Capture() {
   const navigate = useNavigate()
+  const settings = useSettings()
   const [photo, setPhoto] = useState(() => takePendingPhoto())
   const [preview, setPreview] = useState(null)
   const [saving, setSaving] = useState(false)
   const savingRef = useRef(false)
   const [fields, setFields] = useState({
     amount: '',
+    vendor: '',
     expense_date: todayLocal(),
     category: '',
     payment_method: 'personal',
+    trip_id: settings.show_trips ? getLastTripId() : '',
     notes: '',
   })
 
@@ -44,6 +51,7 @@ export default function Capture() {
     savingRef.current = true
     setSaving(true)
     try {
+      if (settings.show_trips) setLastTripId(fields.trip_id)
       const compressed = photo ? await compressImage(photo) : null
       await addToQueue({
         client_id: crypto.randomUUID(),
@@ -61,7 +69,7 @@ export default function Capture() {
 
   return (
     <div className="page">
-      <Header title={photo ? 'New receipt' : 'New expense'} showSignOut={false} />
+      <Header title={photo ? 'New receipt' : 'New expense'} showSignOut={false} back="/" />
       <main className="content">
         <section className="card photo-card">
           {preview ? (
@@ -95,6 +103,13 @@ export default function Capture() {
             />
           </label>
 
+          {!photo && (
+            <label>
+              Merchant
+              <input value={fields.vendor} onChange={update('vendor')} placeholder="Chevron" />
+            </label>
+          )}
+
           <label>
             Date
             <input type="date" value={fields.expense_date} onChange={update('expense_date')} />
@@ -110,31 +125,22 @@ export default function Capture() {
             </select>
           </label>
 
-          <div className="field">
-            <span className="field-label">Paid with</span>
-            <div className="seg">
-              <button
-                type="button"
-                className={fields.payment_method === 'personal' ? 'seg-btn active' : 'seg-btn'}
-                onClick={() => setFields((f) => ({ ...f, payment_method: 'personal' }))}
-              >
-                Personal card
-              </button>
-              <button
-                type="button"
-                className={fields.payment_method === 'company_card' ? 'seg-btn active' : 'seg-btn'}
-                onClick={() => setFields((f) => ({ ...f, payment_method: 'company_card' }))}
-              >
-                Company card
-              </button>
-            </div>
-          </div>
+          <Toggle
+            label="Reimbursable"
+            hint={fields.payment_method === 'personal' ? 'Paid with your own money' : 'Paid with a company card'}
+            checked={fields.payment_method === 'personal'}
+            onChange={(on) => setFields((f) => ({ ...f, payment_method: on ? 'personal' : 'company_card' }))}
+          />
+
+          {settings.show_trips && (
+            <TripSelect value={fields.trip_id} onChange={(v) => setFields((f) => ({ ...f, trip_id: v }))} />
+          )}
 
           <label>
-            Notes
+            Description
             <textarea
               rows={2}
-              placeholder="e.g. Dinner with buyer"
+              placeholder="Dinner with Bass Pro buyer"
               value={fields.notes}
               onChange={update('notes')}
             />

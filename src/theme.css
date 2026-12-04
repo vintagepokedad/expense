@@ -198,3 +198,44 @@ input:focus, select:focus, textarea:focus {
 .btn-danger-ghost { background: transparent; color: var(--danger); }
 
 .fab { display: flex; align-items: center; justify-content: center; }
+
+/* ---------- Step 3: mileage and trips ---------- */
+.header-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.header-left .app-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.back-link { font-size: 2rem; line-height: 1; padding: 0 10px 4px 0; text-decoration: none; display: flex; align-items: center; }
+.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quick-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.mileage-summary { background: var(--olive-tint); border: 1px solid var(--olive-light); border-radius: var(--radius); padding: 12px 14px; }
+.mileage-amount { font-size: 1.6rem; font-weight: 700; color: var(--olive-dark); }
+
+/* ---------- Step 4: reports, toggles, badges ---------- */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); }
+.switch {
+  position: relative; flex: none; width: 52px; height: 32px; border-radius: 999px; border: none;
+  background: var(--border); cursor: pointer; padding: 0; transition: background 0.15s;
+}
+.switch.on { background: var(--olive); }
+.switch:disabled { opacity: 0.6; cursor: default; }
+.switch .knob {
+  position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; transition: left 0.15s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.switch.on .knob { left: 23px; }
+
+.badge-done { background: var(--olive-light); color: var(--olive-dark); margin-left: 6px; }
+.badge-hold { background: #f5ecd2; color: #7a5a06; margin-left: 6px; }
+.verified { color: var(--success); font-weight: 600; }
+
+.notice { display: grid; gap: 10px; }
+.notice-ok { background: var(--olive-tint); border-color: var(--olive-light); }
+.notice-error { background: var(--rust-light); border-color: #ecc9bd; color: var(--rust-dark); }
+.notice-hold { background: #fbf5e4; border-color: #eedfb3; color: #6b4f05; }
+
+.link-as-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.link-small { background: none; border: none; padding: 4px 0; color: var(--rust); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.plain-fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+.plain-fieldset:disabled input, .plain-fieldset:disabled select, .plain-fieldset:disabled textarea {
+  background: var(--olive-tint); color: var(--text);
+}
+.receipt-label { justify-self: start; }
+.quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
